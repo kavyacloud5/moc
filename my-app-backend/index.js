@@ -24,6 +24,13 @@ app.get('/health', (_req, res) => {
   res.json({ ok: true });
 });
 
+app.get('/', (_req, res) => {
+  res
+    .status(200)
+    .type('text/plain')
+    .send('MOCA backend is running. Try /health or /api/data/...');
+});
+
 app.use('/api/data', dataRoutes);
 app.use('/api/payments', paymentsRoutes);
 
