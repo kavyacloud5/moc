@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS events (
   type VARCHAR(255) NOT NULL,
   date VARCHAR(255) NOT NULL,
   location VARCHAR(255),
-  image_url VARCHAR(500),
+  image_url TEXT,
   description TEXT
 );
 
@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS collectables (
   name VARCHAR(255) NOT NULL,
   price DECIMAL(10,2) NOT NULL,
   category VARCHAR(255) NOT NULL,
-  image_url VARCHAR(500),
+  image_url TEXT,
   description TEXT,
   in_stock BOOLEAN DEFAULT true
 );
@@ -95,7 +95,7 @@ CREATE TABLE IF NOT EXISTS shop_orders (
 -- Gallery images table
 CREATE TABLE IF NOT EXISTS gallery_images (
   id VARCHAR(255) PRIMARY KEY,
-  image_url VARCHAR(500) NOT NULL,
+  image_url TEXT NOT NULL,
   title VARCHAR(255),
   description TEXT
 );

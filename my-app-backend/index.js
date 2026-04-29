@@ -18,7 +18,7 @@ app.use(
     credentials: true,
   })
 );
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '12mb' }));
 
 app.get('/health', (_req, res) => {
   res.json({ ok: true });
@@ -31,4 +31,3 @@ const port = Number(process.env.PORT || 5000);
 app.listen(port, () => {
   console.log(`Backend listening on port ${port}`);
 });
-

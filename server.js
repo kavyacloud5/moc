@@ -12,7 +12,7 @@ app.use(cors({
   origin: "http://localhost:5173", // Your Vite dev server
   credentials: true,
 }));
-app.use(express.json());
+app.use(express.json({ limit: '12mb' }));
 
 // Routes
 app.use("/api/auth", authRoutes);

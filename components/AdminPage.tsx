@@ -229,6 +229,22 @@ useEffect(() => {
     reader.readAsDataURL(file);
   };
 
+  const readImageFile = (
+    file: File,
+    onDataUrl: (dataUrl: string) => void
+  ) => {
+    if (!file.type.startsWith('image/')) {
+      alert('Please upload an image file.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const dataUrl = e.target?.result as string;
+      if (typeof dataUrl === 'string') onDataUrl(dataUrl);
+    };
+    reader.readAsDataURL(file);
+  };
+
   const onDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(true);
@@ -1184,15 +1200,47 @@ CREATE TABLE IF NOT EXISTS press_releases (id TEXT PRIMARY KEY, title TEXT, date
                        <button onClick={() => setEditGalleryImage(null)} className="p-2 hover:bg-gray-100 rounded-full"><X className="w-6 h-6" /></button>
                    </div>
                    <form onSubmit={handleSaveGalleryImage} className="space-y-8">
-                       {/* Image URL */}
-                       <div className="space-y-2">
-                           <label className="text-[10px] font-black uppercase text-gray-400 ml-2">Image URL</label>
-                           <input 
-                               required 
-                               className="w-full border-2 border-gray-100 p-4 rounded-xl font-bold outline-none focus:border-black"
-                               value={editGalleryImage.imageUrl}
-                               onChange={e => setEditGalleryImage({...editGalleryImage, imageUrl: e.target.value})}
-                           />
+                       {/* Image Upload / URL */}
+                       <div className="space-y-3">
+                           <div className="space-y-2">
+                               <label className="text-[10px] font-black uppercase text-gray-400 ml-2">Upload Image (recommended)</label>
+                               <input
+                                   type="file"
+                                   accept="image/*"
+                                   className="block w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-black file:text-white hover:file:bg-gray-800"
+                                   onChange={(e) => {
+                                       const file = e.target.files?.[0];
+                                       if (!file) return;
+                                       readImageFile(file, (dataUrl) =>
+                                           setEditGalleryImage({
+                                               ...editGalleryImage,
+                                               imageUrl: dataUrl,
+                                           })
+                                       );
+                                   }}
+                               />
+                               <p className="text-[10px] text-gray-400 ml-1">
+                                   Stored as a data URL in the database (works without external hosting).
+                               </p>
+                           </div>
+                           <div className="space-y-2">
+                               <label className="text-[10px] font-black uppercase text-gray-400 ml-2">Or paste Image URL</label>
+                               <input
+                                   required
+                                   className="w-full border-2 border-gray-100 p-4 rounded-xl font-bold outline-none focus:border-black"
+                                   value={
+                                       editGalleryImage.imageUrl.startsWith('data:')
+                                           ? 'Base64 Encoded Image'
+                                           : editGalleryImage.imageUrl
+                                   }
+                                   onChange={(e) =>
+                                       setEditGalleryImage({
+                                           ...editGalleryImage,
+                                           imageUrl: e.target.value,
+                                       })
+                                   }
+                               />
+                           </div>
                        </div>
                        {/* Title */}
                        <div className="space-y-2">
@@ -1412,12 +1460,36 @@ CREATE TABLE IF NOT EXISTS press_releases (id TEXT PRIMARY KEY, title TEXT, date
                        </div>
 
                        <div className="space-y-2">
-                           <label className="text-[10px] font-black uppercase text-gray-400 ml-2">Image URL</label>
+                           <label className="text-[10px] font-black uppercase text-gray-400 ml-2">Event Image</label>
+                           <input
+                               type="file"
+                               accept="image/*"
+                               className="block w-full text-xs text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-black file:text-white hover:file:bg-gray-800"
+                               onChange={(e) => {
+                                   const file = e.target.files?.[0];
+                                   if (!file) return;
+                                   readImageFile(file, (dataUrl) =>
+                                       setEditEvent({
+                                           ...(editEvent as Event),
+                                           imageUrl: dataUrl,
+                                       })
+                                   );
+                               }}
+                           />
                            <input
                                className="w-full border-2 border-gray-100 p-4 rounded-xl font-bold outline-none focus:border-black"
-                               value={editEvent.imageUrl}
-                               onChange={(e) => setEditEvent({ ...(editEvent as Event), imageUrl: e.target.value })}
-                               placeholder="https://..."
+                               value={
+                                   editEvent.imageUrl.startsWith('data:')
+                                       ? 'Base64 Encoded Image'
+                                       : editEvent.imageUrl
+                               }
+                               onChange={(e) =>
+                                   setEditEvent({
+                                       ...(editEvent as Event),
+                                       imageUrl: e.target.value,
+                                   })
+                               }
+                               placeholder="Or paste an image URL..."
                            />
                        </div>
 
